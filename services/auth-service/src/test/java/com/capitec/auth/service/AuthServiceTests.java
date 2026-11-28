@@ -7,13 +7,13 @@ import com.capitec.auth.dto.UserProfileResponse;
 import com.capitec.auth.exception.AuthConflictException;
 import com.capitec.auth.exception.InvalidCredentialsException;
 import com.capitec.auth.model.UserEntity;
+import com.capitec.auth.model.UserRole;
 import com.capitec.auth.repo.UserRepository;
 import com.nimbusds.jose.jwk.RSAKey;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 
@@ -53,18 +53,13 @@ class AuthServiceTests {
 	}
 
 	@Test
-	void registersOnlyCustomerAndReturnsSignedToken() {
+	void registersRequestedRoleAndReturnsProfileWithoutToken() {
 		when(userRepository.existsByUsername("alice")).thenReturn(false);
 		when(userRepository.existsByEmail("alice@example.com")).thenReturn(false);
-		when(userRepository.nextCustomerSequence()).thenReturn(1L);
 		when(passwordEncoder.encode("password123")).thenReturn("bcrypt-hash");
 
-		AuthTokenResponse response = authService.register(
-				new RegisterRequest("alice", "Alice@Example.com", "password123", "Alice User"));
-
-		assertEquals("signed.jwt.token", response.accessToken());
-		assertEquals("Bearer", response.tokenType());
-		assertEquals(900, response.expiresIn());
+		UserProfileResponse response = authService.register(
+				new RegisterRequest("alice", "Alice@Example.com", "password123", "Alice User", UserRole.CUSTOMER));
 
 		ArgumentCaptor<UserEntity> user = ArgumentCaptor.forClass(UserEntity.class);
 		verify(userRepository).save(user.capture());
@@ -72,18 +67,30 @@ class AuthServiceTests {
 		assertEquals("bcrypt-hash", user.getValue().getPasswordHash());
 		assertEquals("Alice User", user.getValue().getFullName());
 		assertEquals("alice@example.com", user.getValue().getEmail());
-		assertEquals("CUST-00000001", user.getValue().getCustomerId());
-		assertEquals(Set.of("CUSTOMER"), user.getValue().getRoles());
+		assertEquals(Set.of(UserRole.CUSTOMER), user.getValue().getRoles());
 		org.junit.jupiter.api.Assertions.assertTrue(user.getValue().isActive());
+		assertEquals(List.of("ROLE_CUSTOMER"), response.roles());
+		verify(jwtEncoder, never()).encode(any(JwtEncoderParameters.class));
+	}
 
-		ArgumentCaptor<JwtEncoderParameters> jwtParameters =
-				ArgumentCaptor.forClass(JwtEncoderParameters.class);
-		verify(jwtEncoder).encode(jwtParameters.capture());
-		JwtClaimsSet claims = jwtParameters.getValue().getClaims();
-		assertEquals(List.of("ROLE_CUSTOMER"), claims.getClaim("roles"));
-		assertEquals("CUST-00000001", claims.getClaim("customer_id"));
-		assertEquals("RS256", jwtParameters.getValue().getJwsHeader().getAlgorithm().getName());
-		assertEquals(List.of("ROLE_CUSTOMER"), response.user().roles());
+	@Test
+	void roleAwareRegistrationStoresRequestedAgentRole() {
+		when(userRepository.existsByUsername("agent.one")).thenReturn(false);
+		when(userRepository.existsByEmail("agent.one@example.com")).thenReturn(false);
+		when(passwordEncoder.encode("password123")).thenReturn("bcrypt-hash");
+
+		UserProfileResponse profile = authService.register(
+				new RegisterRequest(
+						"agent.one",
+						"agent.one@example.com",
+						"password123",
+						"Agent One",
+						UserRole.AGENT));
+
+		ArgumentCaptor<UserEntity> user = ArgumentCaptor.forClass(UserEntity.class);
+		verify(userRepository).save(user.capture());
+		assertEquals(Set.of(UserRole.AGENT), user.getValue().getRoles());
+		assertEquals(List.of("ROLE_AGENT"), profile.roles());
 	}
 
 	@Test
@@ -130,12 +137,16 @@ class AuthServiceTests {
 		AuthConflictException exception = assertThrows(
 				AuthConflictException.class,
 				() -> authService.register(
-						new RegisterRequest("alice", "alice@example.com", "password123", "Alice User")));
+						new RegisterRequest(
+								"alice",
+								"alice@example.com",
+								"password123",
+								"Alice User",
+								UserRole.CUSTOMER)));
 
 		assertEquals("username", exception.getField());
 		verify(passwordEncoder, never()).encode(anyString());
 		verify(userRepository, never()).save(any(UserEntity.class));
-		verify(userRepository, never()).nextCustomerSequence();
 	}
 
 	private UserEntity userEntity(UUID userId, boolean active) {
@@ -145,9 +156,8 @@ class AuthServiceTests {
 				.passwordHash("bcrypt-hash")
 				.fullName("Alice User")
 				.email("alice@example.com")
-				.customerId("CUST-00000001")
 				.active(active)
-				.roles(new java.util.HashSet<>(Set.of("CUSTOMER")))
+				.roles(new java.util.HashSet<>(Set.of(UserRole.CUSTOMER)))
 				.build();
 	}
 }

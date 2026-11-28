@@ -32,9 +32,6 @@ public class UserEntity {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    @Column(name = "customer_id", length = 50)
-    private String customerId;
-
     @Column(nullable = false)
     @Builder.Default
     private boolean active = true;
@@ -48,7 +45,8 @@ public class UserEntity {
         name = "user_roles",
         joinColumns = @JoinColumn(name = "user_id")
     )
+    @Enumerated(EnumType.STRING)
     @Column(name = "role_name", nullable = false, length = 50)
     @Builder.Default
-    private Set<String> roles = new HashSet<>();
+    private Set<UserRole> roles = new HashSet<>();
 }

@@ -8,7 +8,6 @@ public record UserProfileResponse(
 		String username,
 		String email,
 		String fullName,
-		String customerId,
 		List<String> roles) {
 
 	public UserProfileResponse {

@@ -7,6 +7,7 @@ import com.capitec.auth.dto.UserProfileResponse;
 import com.capitec.auth.exception.AuthConflictException;
 import com.capitec.auth.exception.InvalidCredentialsException;
 import com.capitec.auth.model.UserEntity;
+import com.capitec.auth.model.UserRole;
 import com.capitec.auth.repo.UserRepository;
 import com.nimbusds.jose.jwk.RSAKey;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
@@ -30,8 +31,6 @@ import java.util.UUID;
 @Service
 public class AuthService {
 
-	private static final String CUSTOMER_AUTHORITY = "ROLE_CUSTOMER";
-	private static final String CUSTOMER_ROLE = "CUSTOMER";
 	private static final Duration TOKEN_LIFETIME = Duration.ofMinutes(15);
 
 	private final UserRepository userRepository;
@@ -51,36 +50,14 @@ public class AuthService {
 	}
 
 	@Transactional
-	public AuthTokenResponse register(RegisterRequest request) {
-		String username = request.username().trim();
-		String email = request.email().trim().toLowerCase(Locale.ROOT);
-		String fullName = request.fullName().trim();
-
-		if (userRepository.existsByUsername(username)) {
-			throw new AuthConflictException("username", "Username is already taken.");
-		}
-		if (userRepository.existsByEmail(email)) {
-			throw new AuthConflictException("email", "Email is already registered.");
-		}
-
-		UUID userId = UUID.randomUUID();
-		Long customerSequence = userRepository.nextCustomerSequence();
-		String customerId = String.format(Locale.ROOT, "CUST-%08d", customerSequence);
-		String passwordHash = passwordEncoder.encode(request.password());
-
-		UserEntity user = UserEntity.builder()
-				.id(userId)
-				.username(username)
-				.passwordHash(passwordHash)
-				.fullName(fullName)
-				.email(email)
-				.customerId(customerId)
-				.active(true)
-				.roles(new HashSet<>(Set.of(CUSTOMER_ROLE)))
-				.build();
-		userRepository.save(user);
-
-		return createAuthToken(toProfile(user));
+	public UserProfileResponse register(RegisterRequest request) {
+		UserEntity user = createUser(
+				request.username(),
+				request.email(),
+				request.password(),
+				request.fullName(),
+				request.role());
+		return toProfile(user);
 	}
 
 	public AuthTokenResponse login(LoginRequest request) {
@@ -98,14 +75,42 @@ public class AuthService {
 		return createAuthToken(toProfile(user));
 	}
 
+	private UserEntity createUser(
+			String requestedUsername,
+			String requestedEmail,
+			String requestedPassword,
+			String requestedFullName,
+			UserRole role) {
+		String username = requestedUsername.trim();
+		String email = requestedEmail.trim().toLowerCase(Locale.ROOT);
+
+		if (userRepository.existsByUsername(username)) {
+			throw new AuthConflictException("username", "Username is already taken.");
+		}
+		if (userRepository.existsByEmail(email)) {
+			throw new AuthConflictException("email", "Email is already registered.");
+		}
+
+		UserEntity user = UserEntity.builder()
+				.id(UUID.randomUUID())
+				.username(username)
+				.passwordHash(passwordEncoder.encode(requestedPassword))
+				.fullName(requestedFullName.trim())
+				.email(email)
+				.active(true)
+				.roles(new HashSet<>(Set.of(role)))
+				.build();
+		userRepository.save(user);
+		return user;
+	}
+
 	private UserProfileResponse toProfile(UserEntity user) {
 		return new UserProfileResponse(
 				user.getId(),
 				user.getUsername(),
 				user.getEmail(),
 				user.getFullName(),
-				user.getCustomerId(),
-				toAuthorities(user.getRoles().stream().toList()));
+				toAuthorities(user.getRoles().stream().map(UserRole::name).toList()));
 	}
 
 	private List<String> toAuthorities(List<String> roles) {
@@ -116,13 +121,13 @@ public class AuthService {
 
 	private AuthTokenResponse createAuthToken(UserProfileResponse profile) {
 		Instant now = Instant.now();
-		JwtClaimsSet claims = JwtClaimsSet.builder()
+		JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder()
 				.subject(profile.id().toString())
 				.issuedAt(now)
 				.expiresAt(now.plus(TOKEN_LIFETIME))
 				.claim("username", profile.username())
-				.claim("email", profile.email())
-				.claim("customer_id", profile.customerId())
+				.claim("email", profile.email());
+		JwtClaimsSet claims = claimsBuilder
 				.claim("roles", profile.roles())
 				.build();
 		JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256)

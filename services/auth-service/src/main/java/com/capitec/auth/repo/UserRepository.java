@@ -1,8 +1,8 @@
 package com.capitec.auth.repo;
 
 import com.capitec.auth.model.UserEntity;
+import com.capitec.auth.model.UserRole;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -15,6 +15,5 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
 
     Optional<UserEntity> findByUsername(String username);
 
-    @Query(value = "SELECT nextval('customer_id_seq')", nativeQuery = true)
-    Long nextCustomerSequence();
+    boolean existsByRolesContaining(UserRole role);
 }

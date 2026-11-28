@@ -41,7 +41,6 @@ class SecurityConfigTests {
 			"alice",
 			"alice@example.com",
 			"Alice User",
-			"CUST-00000001",
 			java.util.List.of("ROLE_CUSTOMER"));
 
 	@BeforeEach
@@ -62,12 +61,12 @@ class SecurityConfigTests {
 	@Test
 	void registrationIsPublicAndDoesNotRequireCsrfToken() throws Exception {
 		when(authService.register(any()))
-				.thenReturn(new AuthTokenResponse("signed.jwt.token", "Bearer", 900, userProfile));
+				.thenReturn(userProfile);
 
 		mockMvc.perform(post("/api/v1/auth/register")
 						.contentType("application/json")
 						.content("""
-								{"username":"alice","email":"alice@example.com","password":"password123","fullName":"Alice User"}
+								{"username":"alice","email":"alice@example.com","password":"password123","fullName":"Alice User","role":"CUSTOMER"}
 								"""))
 				.andExpect(status().isCreated());
 	}

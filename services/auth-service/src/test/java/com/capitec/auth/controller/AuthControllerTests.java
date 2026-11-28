@@ -30,7 +30,6 @@ class AuthControllerTests {
 			"alice",
 			"alice@example.com",
 			"Alice User",
-			"CUST-00000001",
 			java.util.List.of("ROLE_CUSTOMER"));
 
 	@BeforeEach
@@ -45,21 +44,20 @@ class AuthControllerTests {
 	}
 
 	@Test
-	void registrationReturnsCreatedWithBearerToken() throws Exception {
+	void registrationReturnsCreatedProfileWithoutToken() throws Exception {
 		when(authService.register(any(RegisterRequest.class)))
-				.thenReturn(new AuthTokenResponse("signed.jwt.token", "Bearer", 900, userProfile));
+				.thenReturn(userProfile);
 
 		mockMvc.perform(post("/api/v1/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"username":"alice","email":"alice@example.com","password":"password123","fullName":"Alice User"}
+								{"username":"alice","email":"alice@example.com","password":"password123","fullName":"Alice User","role":"CUSTOMER"}
 								"""))
 				.andExpect(status().isCreated())
 				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-				.andExpect(jsonPath("$.accessToken").value("signed.jwt.token"))
-				.andExpect(jsonPath("$.tokenType").value("Bearer"))
-				.andExpect(jsonPath("$.expiresIn").value(900))
-				.andExpect(jsonPath("$.user.username").value("alice"));
+				.andExpect(jsonPath("$.username").value("alice"))
+				.andExpect(jsonPath("$.roles[0]").value("ROLE_CUSTOMER"))
+				.andExpect(jsonPath("$.accessToken").doesNotExist());
 
 		verify(authService).register(any(RegisterRequest.class));
 	}
@@ -69,7 +67,19 @@ class AuthControllerTests {
 		mockMvc.perform(post("/api/v1/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"username":"alice","email":"alice@example.com","password":"short","fullName":"Alice User"}
+								{"username":"alice","email":"alice@example.com","password":"short","fullName":"Alice User","role":"CUSTOMER"}
+								"""))
+				.andExpect(status().isBadRequest());
+
+		verifyNoInteractions(authService);
+	}
+
+	@Test
+	void registrationRequiresRoleBeforeCallingService() throws Exception {
+		mockMvc.perform(post("/api/v1/auth/register")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"username":"alice","email":"alice@example.com","password":"password123","fullName":"Alice User"}
 								"""))
 				.andExpect(status().isBadRequest());
 
@@ -88,6 +98,6 @@ class AuthControllerTests {
 								"""))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.accessToken").value("signed.jwt.token"))
-				.andExpect(jsonPath("$.user.customerId").value("CUST-00000001"));
+				.andExpect(jsonPath("$.user.roles[0]").value("ROLE_CUSTOMER"));
 	}
 }
