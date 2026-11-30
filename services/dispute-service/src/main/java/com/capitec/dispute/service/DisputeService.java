@@ -6,6 +6,7 @@ import com.capitec.dispute.event.DisputeEventPublisher;
 import com.capitec.dispute.exception.DuplicateDisputeException;
 import com.capitec.dispute.exception.InvalidDisputeOperationException;
 import com.capitec.dispute.exception.ResourceNotFoundException;
+import com.capitec.dispute.mapper.DisputeMapper;
 import com.capitec.dispute.model.*;
 import com.capitec.dispute.repo.DisputeRepository;
 import com.capitec.dispute.repo.DisputeSpecifications;
@@ -43,6 +44,7 @@ public class DisputeService {
     private final DisputeStatusHistoryRepository historyRepository;
     private final TransactionServiceClient transactionServiceClient;
     private final DisputeEventPublisher eventPublisher;
+    private final DisputeMapper disputeMapper;
 
     @Transactional
     public DisputeResponse createDispute(
@@ -63,7 +65,7 @@ public class DisputeService {
             if (existing.isPresent()) {
                 log.info("Returning idempotent dispute {} for key {}",
                         existing.get().getDisputeReference(), normalizedKey);
-                return DisputeResponse.from(existing.get(), true);
+                return disputeMapper.toResponse(existing.get(), true);
             }
         }
 
@@ -120,7 +122,7 @@ public class DisputeService {
                 saved.getDisputeReference(), saved.getTransactionId(),
                 saved.getDisputedAmount(), saved.getCurrency());
 
-        return DisputeResponse.from(saved, true);
+        return disputeMapper.toResponse(saved, true);
     }
 
     @Transactional(readOnly = true)
@@ -132,7 +134,7 @@ public class DisputeService {
         Pageable pageable = buildPageable(page, size, Sort.Direction.DESC, "createdAt");
         Page<DisputeResponse> result = disputeRepository
                 .findAll(DisputeSpecifications.forCustomer(customerId, filter), pageable)
-                .map(d -> DisputeResponse.from(d, true));
+                .map(d -> disputeMapper.toResponse(d, true));
         return PagedResponse.from(result);
     }
 
@@ -147,7 +149,7 @@ public class DisputeService {
         Pageable pageable = buildPageable(page, size, Sort.Direction.ASC, "createdAt");
         Page<DisputeResponse> result = disputeRepository
                 .findAll(DisputeSpecifications.forAgentQueue(agentId, filter), pageable)
-                .map(d -> DisputeResponse.from(d, false));
+                .map(d -> disputeMapper.toResponse(d, false));
         return PagedResponse.from(result);
     }
 
@@ -161,7 +163,7 @@ public class DisputeService {
 
         List<DisputeStatusHistoryEntity> history = historyRepository.findAllByDisputeIdOrderByChangedAtAsc(disputeId);
 
-        return DisputeDetailResponse.from(dispute, history, !isAgent);
+        return disputeMapper.toDetailResponse(dispute, history, !isAgent);
     }
 
     @Transactional
@@ -202,7 +204,7 @@ public class DisputeService {
         eventPublisher.publishStatusChanged(saved, previousStatus, DisputeStatus.UNDER_REVIEW, auditNote);
 
         List<DisputeStatusHistoryEntity> history = historyRepository.findAllByDisputeIdOrderByChangedAtAsc(disputeId);
-        return DisputeDetailResponse.from(saved, history, false);
+        return disputeMapper.toDetailResponse(saved, history, false);
     }
 
     @Transactional
@@ -237,7 +239,7 @@ public class DisputeService {
                 auditNote);
         eventPublisher.publishStatusChanged(saved, previousStatus, DisputeStatus.SUBMITTED, auditNote);
         List history = historyRepository.findAllByDisputeIdOrderByChangedAtAsc(disputeId);
-        return DisputeDetailResponse.from(saved, history, false);
+        return disputeMapper.toDetailResponse(saved, history, false);
     }
 
     @Transactional
@@ -282,7 +284,7 @@ public class DisputeService {
         log.info("Dispute {} transitioned {} -> {} by agent {}",
                 saved.getDisputeReference(), previousStatus, targetStatus, agentUsername);
         List history = historyRepository.findAllByDisputeIdOrderByChangedAtAsc(disputeId);
-        return DisputeDetailResponse.from(saved, history, false);
+        return disputeMapper.toDetailResponse(saved, history, false);
     }
 
     public DisputeMetadataResponse getMetadata() {
