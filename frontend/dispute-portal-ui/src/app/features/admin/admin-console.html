@@ -1,0 +1,84 @@
+<app-navbar />
+
+<main class="admin-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">ADMINISTRATION</p>
+      <h1>Admin console</h1>
+      <p>Manage access to the dispute workbench.</p>
+    </div>
+  </header>
+
+  @if (view() === 'home') {
+    @if (success()) {
+      <p class="form-success" role="status">{{ success() }}</p>
+    }
+
+    <section class="landing-card" aria-labelledby="admin-actions-heading">
+      <div class="card-heading">
+        <span class="card-icon" aria-hidden="true">+</span>
+        <div>
+          <h2 id="admin-actions-heading">Manage portal users</h2>
+          <p>Create agent accounts for dispute specialists who need access to the workbench.</p>
+        </div>
+      </div>
+      <button type="button" class="primary-button" (click)="openAgentRegistration()">Register an agent</button>
+    </section>
+  } @else {
+    <button type="button" class="back-button" [disabled]="isSubmitting()" (click)="returnToConsole()">
+      ← Admin console
+    </button>
+
+    <section class="registration-card" aria-labelledby="agent-registration-heading">
+      <div class="card-heading">
+        <span class="card-icon" aria-hidden="true">+</span>
+        <div>
+          <h2 id="agent-registration-heading">Register an agent</h2>
+          <p>New agents will be able to sign in to the dispute specialist workbench.</p>
+        </div>
+      </div>
+
+      <form
+        #agentForm
+        (submit)="registerAgent($event, fullNameInput.value, usernameInput.value, emailInput.value, passwordInput.value, agentForm)"
+        [attr.aria-busy]="isSubmitting()"
+      >
+        <label for="agent-full-name">Full name</label>
+        <input #fullNameInput id="agent-full-name" name="fullName" autocomplete="name" required />
+
+        <label for="agent-username">Username</label>
+        <input #usernameInput id="agent-username" name="username" autocomplete="username" required />
+
+        <label for="agent-email">Email address</label>
+        <input #emailInput id="agent-email" name="email" type="email" autocomplete="email" required />
+
+        <label for="agent-password">Temporary password</label>
+        <input
+          #passwordInput
+          id="agent-password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          maxlength="20"
+          [attr.aria-invalid]="passwordError() ? 'true' : null"
+          [attr.aria-describedby]="passwordError() ? 'agent-password-error' : null"
+          (input)="onPasswordInput(passwordInput.value)"
+          required
+        />
+        @if (passwordError()) {
+          <p id="agent-password-error" class="field-error" role="alert">{{ passwordError() }}</p>
+        }
+
+        <p class="role-note">Role: <strong>Dispute Specialist (AGENT)</strong></p>
+
+        <button type="submit" class="primary-button" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Registering agent…' : 'Register agent' }}
+        </button>
+        @if (error()) {
+          <p class="form-error" role="alert">{{ error() }}</p>
+        }
+      </form>
+    </section>
+  }
+</main>

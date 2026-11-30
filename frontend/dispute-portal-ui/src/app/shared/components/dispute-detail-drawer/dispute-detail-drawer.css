@@ -1,0 +1,134 @@
+:host {
+  position: fixed;
+  z-index: 18;
+  inset: 0;
+}
+
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: rgb(17 33 45 / 45%);
+}
+
+.detail-drawer {
+  width: min(100%, 38rem);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  box-shadow: -16px 0 45px rgb(17 33 45 / 20%);
+}
+
+.drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.4rem 1.5rem;
+  border-bottom: 1px solid #e6eaed;
+}
+
+.eyebrow {
+  margin: 0 0 0.4rem;
+  color: #087f8c;
+  font-size: 0.65rem;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.close-button {
+  border: 0;
+  background: transparent;
+  color: #697984;
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+.drawer-body {
+  flex: 1;
+  overflow: auto;
+  padding: 1.35rem 1.5rem 2rem;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #72808a;
+  font-size: 0.75rem;
+}
+
+.summary-section,
+.history-section {
+  margin-top: 1.5rem;
+}
+
+h3 {
+  margin: 0 0 0.9rem;
+  color: #273d4c;
+  font-size: 0.95rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.8fr) minmax(0, 1.5fr);
+  gap: 0.65rem 1rem;
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+dt {
+  color: #71808a;
+}
+
+dd {
+  margin: 0;
+  color: #283c49;
+  font-weight: 600;
+}
+
+.description,
+.resolution {
+  margin: 1rem 0 0;
+  padding: 0.9rem;
+  border-radius: 0.5rem;
+  background: #f5f8f9;
+  color: #53636e;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.resolution h4 {
+  margin: 0 0 0.4rem;
+  color: #293d4b;
+  font-size: 0.78rem;
+}
+
+.resolution p {
+  margin: 0;
+}
+
+.drawer-state,
+.drawer-error {
+  padding: 1.5rem;
+  color: #63727b;
+  font-size: 0.85rem;
+}
+
+.drawer-error {
+  color: #b42318;
+}
+
+@media (max-width: 520px) {
+  .drawer-header,
+  .drawer-body {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+}

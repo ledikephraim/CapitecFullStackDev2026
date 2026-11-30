@@ -1,0 +1,35 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.55rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #edf0f3;
+  color: #475569;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.posted,
+.approved,
+.reversed {
+  background: #e5f6ee;
+  color: #16794c;
+}
+
+.pending,
+.submitted {
+  background: #fff4d6;
+  color: #8a5b00;
+}
+
+.under-review {
+  background: #e7f2ff;
+  color: #235d9f;
+}
+
+.rejected {
+  background: #fde9e8;
+  color: #b42318;
+}

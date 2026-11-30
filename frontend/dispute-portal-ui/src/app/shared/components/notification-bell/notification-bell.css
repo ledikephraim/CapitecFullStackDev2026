@@ -1,0 +1,19 @@
+.notification-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid #dce2e8;
+  border-radius: 50%;
+  background: #f8fafb;
+  color: #243746;
+}
+
+.notification-icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}

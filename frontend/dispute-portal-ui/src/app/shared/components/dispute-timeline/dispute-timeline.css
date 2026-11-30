@@ -1,0 +1,52 @@
+.timeline {
+  margin: 0;
+  padding: 0 0 0 0.35rem;
+  list-style: none;
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  gap: 0.8rem;
+  min-height: 4.5rem;
+}
+
+.timeline-item:not(:last-child)::before {
+  position: absolute;
+  top: 0.8rem;
+  bottom: 0;
+  left: 0.35rem;
+  width: 1px;
+  background: #dce2e8;
+  content: "";
+}
+
+.timeline-marker {
+  z-index: 1;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-top: 0.15rem;
+  border: 2px solid #0b8291;
+  border-radius: 50%;
+  background: white;
+}
+
+.timeline-content p {
+  margin: 0;
+}
+
+.timeline-status {
+  display: flex;
+  gap: 0.4rem;
+  color: #1c2733;
+  font-size: 0.85rem;
+}
+
+.timeline-meta,
+.timeline-notes,
+.timeline-empty {
+  margin-top: 0.35rem !important;
+  color: #6b7280;
+  font-size: 0.76rem;
+}

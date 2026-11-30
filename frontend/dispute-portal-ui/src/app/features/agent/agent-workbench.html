@@ -1,0 +1,100 @@
+<app-navbar />
+
+<main class="workbench">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">BACK-OFFICE</p>
+      <h1>Dispute workbench</h1>
+      <p>Review and resolve customer dispute cases.</p>
+    </div>
+    <span class="queue-count">{{ page()?.totalElements ?? 0 }} cases</span>
+  </header>
+
+  <nav class="queue-tabs" aria-label="Dispute queues">
+    @for (tab of tabs; track tab.value) {
+      <button
+        type="button"
+        [class.active]="activeTab() === tab.value"
+        [attr.aria-pressed]="activeTab() === tab.value"
+        (click)="selectTab(tab.value)"
+      >{{ tab.label }}</button>
+    }
+  </nav>
+
+  <form class="filter-bar" (submit)="applyFilters($event, searchInput.value, reasonInput.value)">
+    <label>
+      <span class="visually-hidden">Search disputes</span>
+      <input #searchInput type="search" [value]="search()" placeholder="Search DSP, merchant, TXN or customer" />
+    </label>
+    <label>
+      <span class="visually-hidden">Filter by dispute reason</span>
+      <select #reasonInput [value]="reasonCode()">
+        <option value="">All reasons</option>
+        @for (reason of metadata()?.reasonCodes ?? []; track reason.value) {
+          <option [value]="reason.value">{{ reason.label }}</option>
+        }
+      </select>
+    </label>
+    <button type="submit">Search cases</button>
+  </form>
+
+  @if (metadataError()) {
+    <p class="action-error" role="status">{{ metadataError() }}</p>
+  }
+  @if (actionError()) {
+    <p class="action-error" role="alert">{{ actionError() }}</p>
+  }
+  @if (error()) {
+    <p class="page-error" role="alert">{{ error() }}</p>
+  } @else if (isLoading()) {
+    <p class="page-state">Loading cases…</p>
+  } @else if (cases().length === 0) {
+    <section class="page-state empty-state">
+      <h2>No cases in this queue</h2>
+      <p>New cases will appear here when they match this queue.</p>
+    </section>
+  } @else {
+    <div class="case-list">
+      @for (dispute of cases(); track dispute.id) {
+        <article class="case-card">
+          <button type="button" class="case-summary" (click)="review(dispute.id)">
+            <span class="case-reference">{{ dispute.disputeReference }}</span>
+            <strong>{{ dispute.merchantName }}</strong>
+            <span>{{ dispute.transactionReference }} · {{ dispute.reasonCodeLabel }}</span>
+            <span>{{ dispute.createdAt | date: 'mediumDate' }}</span>
+          </button>
+          <div class="case-actions">
+            <app-status-badge [status]="dispute.status" [label]="dispute.statusLabel" />
+            <strong>{{ dispute.disputedAmount | currency: dispute.currency : 'symbol-narrow' }}</strong>
+            @if (activeTab() === 'unassigned') {
+              <button
+                type="button"
+                class="primary-button"
+                [disabled]="claimingId() === dispute.id"
+                (click)="claim(dispute)"
+              >{{ claimingId() === dispute.id ? 'Claiming…' : 'Claim case' }}</button>
+            } @else {
+              <button type="button" class="secondary-button" (click)="review(dispute.id)">
+                {{ activeTab() === 'resolved' ? 'View case' : 'Review case' }}
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+    <footer class="pagination">
+      <span>Page {{ pageIndex() + 1 }} of {{ page()?.totalPages || 1 }}</span>
+      <div>
+        <button type="button" [disabled]="page()?.first ?? true" (click)="changePage(pageIndex() - 1)">Previous</button>
+        <button type="button" [disabled]="page()?.last ?? true" (click)="changePage(pageIndex() + 1)">Next</button>
+      </div>
+    </footer>
+  }
+</main>
+
+@if (selectedDisputeId()) {
+  <app-agent-case-review-modal
+    [disputeId]="selectedDisputeId()"
+    (closed)="closeReview($event)"
+  />
+}

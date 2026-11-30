@@ -1,0 +1,42 @@
+:host {
+  position: fixed;
+  z-index: 20;
+  top: 1rem;
+  right: 1rem;
+  width: min(24rem, calc(100vw - 2rem));
+}
+
+.toast-container {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #f1b3b3;
+  border-left: 4px solid #c62828;
+  border-radius: 0.55rem;
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(21 42 58 / 12%);
+  color: #812121;
+  font-size: 0.86rem;
+}
+
+p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}

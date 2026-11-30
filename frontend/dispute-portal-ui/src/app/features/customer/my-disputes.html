@@ -1,0 +1,75 @@
+<app-navbar />
+
+<main class="disputes-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">CUSTOMER PORTAL</p>
+      <h1>My disputes</h1>
+      <p>Follow the status and history of your submitted disputes.</p>
+    </div>
+    <span class="total-count">{{ page()?.totalElements ?? 0 }} total</span>
+  </header>
+
+  <nav class="status-filters" aria-label="Filter disputes by status">
+    @for (filter of statusFilters; track filter.value) {
+      <button
+        type="button"
+        [class.active]="status() === filter.value"
+        [attr.aria-pressed]="status() === filter.value"
+        (click)="setStatus(filter.value)"
+      >{{ filter.label }}</button>
+    }
+  </nav>
+
+  @if (error()) {
+    <p class="page-error" role="alert">{{ error() }}</p>
+  } @else if (isLoading()) {
+    <p class="page-state">Loading your disputes…</p>
+  } @else if (disputes().length === 0) {
+    <section class="page-state empty-state">
+      <h2>No disputes found</h2>
+      <p>Disputes you submit will appear here with their latest status.</p>
+    </section>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Reference</th>
+            <th scope="col">Merchant</th>
+            <th scope="col">Transaction</th>
+            <th scope="col">Reason</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Status</th>
+            <th scope="col">Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (dispute of disputes(); track dispute.id) {
+            <tr>
+              <td><button class="link-button" type="button" (click)="openDetail(dispute.id)">{{ dispute.disputeReference }}</button></td>
+              <td>{{ dispute.merchantName }}</td>
+              <td>{{ dispute.transactionReference }}</td>
+              <td>{{ dispute.reasonCodeLabel }}</td>
+              <td>{{ dispute.disputedAmount | currency: dispute.currency : 'symbol-narrow' }}</td>
+              <td><app-status-badge [status]="dispute.status" [label]="dispute.statusLabel" /></td>
+              <td>{{ dispute.createdAt | date: 'mediumDate' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pagination">
+      <span>Page {{ pageIndex() + 1 }} of {{ page()?.totalPages || 1 }}</span>
+      <div>
+        <button type="button" [disabled]="page()?.first ?? true" (click)="changePage(pageIndex() - 1)">Previous</button>
+        <button type="button" [disabled]="page()?.last ?? true" (click)="changePage(pageIndex() + 1)">Next</button>
+      </div>
+    </footer>
+  }
+</main>
+
+@if (selectedDisputeId()) {
+  <app-dispute-detail-drawer [disputeId]="selectedDisputeId()" (closed)="selectedDisputeId.set('')" />
+}

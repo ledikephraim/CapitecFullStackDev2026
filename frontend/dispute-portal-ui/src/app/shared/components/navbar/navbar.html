@@ -1,0 +1,39 @@
+<header class="navbar">
+  <a
+    class="brand"
+    [routerLink]="authService.isAdmin() ? '/admin/console' : authService.isAgent() ? '/agent/workbench' : authService.isCustomer() ? '/customer/dashboard' : '/login'"
+    aria-label="Capitec Dispute Portal home"
+  >
+    <img class="brand-logo" src="/capitec-logo.png" alt="" />
+    <span class="brand-name">capitec</span>
+    <span class="brand-divider" aria-hidden="true"></span>
+    <span class="portal-name">Dispute Portal</span>
+  </a>
+
+  <nav aria-label="Main navigation">
+    @if (authService.isCustomer()) {
+      <a routerLink="/customer/dashboard" routerLinkActive="active">Overview</a>
+      <a routerLink="/customer/transactions" routerLinkActive="active">Transactions</a>
+      <a routerLink="/customer/disputes" routerLinkActive="active">My disputes</a>
+    }
+    @if (authService.isAgent()) {
+      <a routerLink="/agent/workbench" routerLinkActive="active">Workbench</a>
+    }
+    @if (authService.isAdmin()) {
+      <a routerLink="/admin/console" routerLinkActive="active">Admin console</a>
+    }
+  </nav>
+
+  <div class="user-actions">
+    @if (authService.isCustomer()) {
+      <app-notification-bell />
+    }
+    @if (authService.currentUser(); as user) {
+      <div class="user-summary">
+        <span class="user-name">{{ user.username }}</span>
+        <span class="role-badge">{{ authService.isAdmin() ? 'Administrator' : authService.isAgent() ? 'Dispute Specialist' : 'Customer' }}</span>
+      </div>
+    }
+    <button class="logout-button" type="button" (click)="logout()">Log out</button>
+  </div>
+</header>

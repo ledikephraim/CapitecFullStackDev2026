@@ -1,0 +1,52 @@
+<div class="drawer-backdrop" role="presentation" (click)="closed.emit()">
+  <aside class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="detail-heading" (click)="$event.stopPropagation()">
+    <header class="drawer-header">
+      <div>
+        <p class="eyebrow">DISPUTE DETAILS</p>
+        <h2 id="detail-heading">{{ detail()?.dispute?.disputeReference ?? 'Dispute' }}</h2>
+      </div>
+      <button type="button" class="close-button" aria-label="Close dispute details" (click)="closed.emit()">×</button>
+    </header>
+
+    @if (error()) {
+      <p class="drawer-error" role="alert">{{ error() }}</p>
+    } @else if (isLoading()) {
+      <p class="drawer-state">Loading dispute details…</p>
+    } @else if (detail(); as data) {
+      <div class="drawer-body">
+        <div class="status-row">
+          <app-status-badge [status]="data.dispute.status" [label]="data.dispute.statusLabel" />
+          <time>{{ data.dispute.createdAt | date: 'mediumDate' }}</time>
+        </div>
+        <section class="summary-section">
+          <h3>Claim summary</h3>
+          <dl>
+            <dt>Merchant</dt><dd>{{ data.dispute.merchantName }}</dd>
+            <dt>Transaction</dt><dd>{{ data.dispute.transactionReference }}</dd>
+            @if (transaction(); as tx) {
+              <dt>Transaction date</dt><dd>{{ tx.transactionTimestamp | date: 'medium' }}</dd>
+              <dt>Transaction status</dt><dd>{{ tx.statusLabel }}</dd>
+              <dt>Category</dt><dd>{{ tx.merchantCategoryLabel }}</dd>
+            }
+            <dt>Disputed amount</dt>
+            <dd>{{ data.dispute.disputedAmount | currency: data.dispute.currency : 'symbol-narrow' }}</dd>
+            <dt>Reason</dt><dd>{{ data.dispute.reasonCodeLabel }}</dd>
+            <dt>Assigned specialist</dt>
+            <dd>{{ data.dispute.assignedAgentUsername || 'Awaiting assignment' }}</dd>
+          </dl>
+          <p class="description">{{ data.dispute.description }}</p>
+          @if (data.dispute.resolutionNotes) {
+            <div class="resolution">
+              <h4>Resolution notes</h4>
+              <p>{{ data.dispute.resolutionNotes }}</p>
+            </div>
+          }
+        </section>
+        <section class="history-section">
+          <h3>Case timeline</h3>
+          <app-dispute-timeline [history]="data.history" />
+        </section>
+      </div>
+    }
+  </aside>
+</div>

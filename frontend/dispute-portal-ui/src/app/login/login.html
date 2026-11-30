@@ -1,0 +1,92 @@
+<main class="login-page">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Capitec Dispute Portal home">
+      <img class="brand-logo" src="/capitec-logo.png" alt="" />
+      <span class="brand-name">capitec</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="portal-name">Dispute Portal</span>
+    </a>
+    <span class="secure-label"><span aria-hidden="true"></span> Secure sign in</span>
+  </header>
+
+  <section class="login-layout" aria-labelledby="welcome-heading">
+    <div class="intro">
+      <p class="eyebrow">DISPUTE MANAGEMENT</p>
+      <h1 id="welcome-heading">A clearer way to resolve disputes.</h1>
+      <p class="intro-copy">
+        Sign in to manage your disputes and keep track of every update in one place.
+      </p>
+      <div class="feature-list" aria-label="Portal features">
+        <p><span aria-hidden="true">01</span> Track dispute progress</p>
+        <p><span aria-hidden="true">02</span> Keep case information together</p>
+        <p><span aria-hidden="true">03</span> Stay up to date on outcomes</p>
+      </div>
+      <div class="decorative-orbit" aria-hidden="true">
+        <span class="orbit orbit-one"></span>
+        <span class="orbit orbit-two"></span>
+        <span class="orbit-core"></span>
+      </div>
+    </div>
+
+    <section class="login-card" aria-labelledby="sign-in-heading">
+      <div class="card-heading">
+        <p class="eyebrow">YOUR ACCOUNT</p>
+        <h2 id="sign-in-heading">Welcome back</h2>
+        <p>Enter your details to access the portal.</p>
+      </div>
+
+      <form
+        (submit)="onSubmit($event, usernameInput.value, passwordInput.value)"
+        [attr.aria-busy]="isSubmitting()"
+      >
+        <label for="username">Username</label>
+        <input
+          #usernameInput
+          id="username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          placeholder="Enter your username"
+          required
+        />
+
+        <label for="password">Password</label>
+        <input
+          #passwordInput
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          minlength="8"
+          [attr.aria-invalid]="passwordError() ? 'true' : null"
+          [attr.aria-describedby]="passwordError() ? 'password-error' : null"
+          (input)="onPasswordInput(passwordInput.value)"
+          required
+        />
+        @if (passwordError()) {
+          <p id="password-error" class="password-error" role="alert">{{ passwordError() }}</p>
+        }
+
+        <button type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Signing in…' : 'Sign in' }} <span aria-hidden="true">&rarr;</span>
+        </button>
+        @if (notice()) {
+          <p class="form-notice" role="alert">{{ notice() }}</p>
+        }
+      </form>
+
+      <p class="help-text">Need access? Contact your administrator.</p>
+      <p class="register-prompt">New to the portal? <a routerLink="/register">Create an account</a></p>
+      <div class="card-footer">
+        <span class="lock-icon" aria-hidden="true"></span>
+        Your information is protected
+      </div>
+    </section>
+  </section>
+
+  <footer class="page-footer">
+    <span>Capitec Dispute Portal</span>
+    <span>For authorised users only</span>
+  </footer>
+</main>

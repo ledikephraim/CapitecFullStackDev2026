@@ -1,0 +1,171 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f5f8fa;
+  color: #233746;
+}
+
+.admin-page {
+  width: min(100% - 2rem, 1180px);
+  margin: 0 auto;
+  padding: 2rem 0 4rem;
+}
+
+.page-heading {
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.6rem;
+  color: #087f8c;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+}
+
+h1 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.7rem, 4vw, 2.45rem);
+  letter-spacing: -0.05em;
+}
+
+.page-heading p:not(.eyebrow) {
+  margin: 0;
+  color: #697984;
+  font-size: 0.86rem;
+}
+
+.registration-card,
+.landing-card {
+  width: min(100%, 42rem);
+  padding: clamp(1.2rem, 4vw, 2rem);
+  border: 1px solid #e3e9ec;
+  border-radius: 0.8rem;
+  background: white;
+  box-shadow: 0 12px 38px rgb(23 47 61 / 5%);
+}
+
+.landing-card {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+}
+
+.card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.card-icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.65rem;
+  background: #e8f6f7;
+  color: #087f8c;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+h2 {
+  margin: 0 0 0.35rem;
+  color: #263d4b;
+  font-size: 1.05rem;
+}
+
+.card-heading p {
+  margin: 0;
+  color: #6b7982;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+form {
+  display: grid;
+}
+
+label {
+  margin-bottom: 0.4rem;
+  color: #334a57;
+  font-size: 0.77rem;
+  font-weight: 650;
+}
+
+input {
+  min-height: 2.7rem;
+  margin-bottom: 1rem;
+  padding: 0 0.75rem;
+  border: 1px solid #d5e0e4;
+  border-radius: 0.4rem;
+  color: #233746;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+input:focus {
+  border-color: #087f8c;
+  outline: 3px solid rgb(8 127 140 / 11%);
+}
+
+.role-note {
+  margin: 0.1rem 0 1rem;
+  color: #687781;
+  font-size: 0.75rem;
+}
+
+.role-note strong {
+  color: #334a57;
+}
+
+.primary-button,
+.back-button {
+  min-height: 2.8rem;
+  border-radius: 0.42rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button {
+  padding: 0 1rem;
+  border: 0;
+  background: #087f8c;
+  color: white;
+}
+
+.back-button {
+  margin: 0 0 1rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: transparent;
+  color: #087f8c;
+}
+
+.primary-button:disabled,
+.back-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.field-error,
+.form-error,
+.form-success {
+  margin: -0.7rem 0 0.9rem;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.field-error,
+.form-error {
+  color: #b42318;
+}
+
+.form-success {
+  margin: 0.8rem 0 0;
+  color: #147a4b;
+}

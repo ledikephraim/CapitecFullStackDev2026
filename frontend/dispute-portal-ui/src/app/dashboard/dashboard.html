@@ -1,0 +1,28 @@
+<main class="dashboard-page">
+  <header class="dashboard-header">
+    <a class="brand" href="/" aria-label="Capitec Dispute Portal home">
+      <img class="brand-logo" src="/capitec-logo.png" alt="" />
+      <span class="brand-name">capitec</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="portal-name">Dispute Portal</span>
+    </a>
+    <span class="signed-in">Signed in securely</span>
+  </header>
+
+  <section class="dashboard-content" aria-labelledby="dashboard-heading">
+    <p class="eyebrow">YOUR OVERVIEW</p>
+    <h1 id="dashboard-heading">Welcome, {{ session()?.user?.fullName }}.</h1>
+    <p class="intro-copy">Your dispute dashboard is ready.</p>
+
+    <section class="empty-state" aria-label="Disputes">
+      <span class="empty-state-mark" aria-hidden="true">+</span>
+      <h2>Your disputes will appear here</h2>
+      <p>There are no dispute updates to show right now.</p>
+    </section>
+  </section>
+
+  <footer class="dashboard-footer">
+    <span>Capitec Dispute Portal</span>
+    <span>For authorised users only</span>
+  </footer>
+</main>
