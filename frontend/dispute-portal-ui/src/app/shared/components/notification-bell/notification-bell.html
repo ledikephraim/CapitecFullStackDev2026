@@ -1,42 +1,6 @@
-<div class="notification">
-  <button
-    type="button"
-    class="bell-button"
-    [attr.aria-expanded]="isOpen()"
-    aria-label="Notifications"
-    (click)="toggle()"
-  >
-    <span aria-hidden="true">♧</span>
-    @if (unreadCount() > 0) {
-      <span class="unread-count">{{ unreadCount() > 99 ? '99+' : unreadCount() }}</span>
-    }
-  </button>
-
-  @if (isOpen()) {
-    <section class="notification-drawer" aria-label="Recent notifications">
-      <header>
-        <h2>Notifications</h2>
-        <span>{{ unreadCount() }} unread</span>
-      </header>
-      @if (error()) {
-        <p class="notification-error" role="status">{{ error() }}</p>
-      } @else if (isLoading()) {
-        <p class="notification-empty">Loading notifications…</p>
-      } @else if (notifications().length === 0) {
-        <p class="notification-empty">You're all caught up.</p>
-      } @else {
-        <ul>
-          @for (notification of notifications(); track notification.id) {
-            <li [class.unread]="!notification.read">
-              <button type="button" class="notification-item" (click)="markRead(notification)">
-                <strong>{{ notification.title }}</strong>
-                <span>{{ notification.message }}</span>
-                <time>{{ notification.createdAt | date: 'short' }}</time>
-              </button>
-            </li>
-          }
-        </ul>
-      }
-    </section>
-  }
-</div>
+<span class="notification-icon" role="img" aria-label="Notifications coming soon" title="Notifications coming soon">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+    <path d="M10 21h4" />
+  </svg>
+</span>

@@ -8,7 +8,6 @@ import { routes } from './app.routes';
 import { AUTH_LOGIN_URL, AUTH_REGISTER_URL } from './auth/auth.service';
 import { authInterceptor } from './core/auth.interceptor';
 import { DisputeApiService } from './core/dispute-api.service';
-import { NotificationApiService } from './core/notification-api.service';
 import { TransactionApiService } from './core/transaction-api.service';
 
 describe('App', () => {
@@ -43,14 +42,6 @@ describe('App', () => {
           provide: DisputeApiService,
           useValue: {
             getCustomerDisputes: () => of(emptyPage),
-          },
-        },
-        {
-          provide: NotificationApiService,
-          useValue: {
-            getUnreadCount: () => of({ unreadCount: 0 }),
-            getNotifications: () => of([]),
-            markRead: () => of(undefined),
           },
         },
       ],
@@ -122,6 +113,8 @@ describe('App', () => {
     fixture.detectChanges();
     expect(router.url).toBe('/customer/dashboard');
     expect(compiled.querySelector('h1')?.textContent).toContain('Your accounts and disputes');
+    expect(compiled.querySelector('app-notification-bell svg')).not.toBeNull();
+    expect(compiled.querySelector('app-notification-bell button')).toBeNull();
   });
 
   it('redirects admins to the console and registers an agent with the admin token', async () => {
