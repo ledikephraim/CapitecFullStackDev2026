@@ -4,7 +4,7 @@
     [routerLink]="authService.isAdmin() ? '/admin/console' : authService.isAgent() ? '/agent/workbench' : authService.isCustomer() ? '/customer/dashboard' : '/login'"
     aria-label="Capitec Dispute Portal home"
   >
-    <span class="brand-mark" aria-hidden="true">C</span>
+    <img class="brand-logo" src="/capitec-logo.png" alt="" />
     <span class="brand-name">capitec</span>
     <span class="brand-divider" aria-hidden="true"></span>
     <span class="portal-name">Dispute Portal</span>

@@ -3,6 +3,9 @@
 }
 
 .navbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   min-height: 76px;
   display: flex;
   align-items: center;
@@ -23,15 +26,10 @@
   white-space: nowrap;
 }
 
-.brand-mark {
-  width: 1.85rem;
-  height: 1.85rem;
-  display: grid;
-  place-items: center;
-  border-radius: 0.55rem;
-  background: #e31b36;
-  color: white;
-  font-weight: 800;
+.brand-logo {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
 }
 
 .brand-name {
