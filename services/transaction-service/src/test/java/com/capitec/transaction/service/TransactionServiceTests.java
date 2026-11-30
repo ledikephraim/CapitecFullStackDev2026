@@ -5,6 +5,7 @@ import com.capitec.transaction.dto.PagedResponse;
 import com.capitec.transaction.dto.TransactionMetadataResponse;
 import com.capitec.transaction.dto.TransactionResponse;
 import com.capitec.transaction.exception.ResourceNotFoundException;
+import com.capitec.transaction.mapper.TransactionMapper;
 import com.capitec.transaction.model.AccountType;
 import com.capitec.transaction.model.MerchantCategory;
 import com.capitec.transaction.model.TransactionEntity;
@@ -45,7 +46,7 @@ class TransactionServiceTests {
 
     @BeforeEach
     void setUp() {
-        transactionService = new TransactionService(transactionRepository, accountRepository);
+        transactionService = new TransactionService(transactionRepository, accountRepository, new TransactionMapper());
     }
 
     @Test

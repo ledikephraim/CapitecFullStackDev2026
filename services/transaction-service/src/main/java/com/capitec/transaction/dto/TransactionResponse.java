@@ -1,7 +1,6 @@
 package com.capitec.transaction.dto;
 
 import com.capitec.transaction.model.MerchantCategory;
-import com.capitec.transaction.model.TransactionEntity;
 import com.capitec.transaction.model.TransactionStatus;
 
 import java.math.BigDecimal;
@@ -22,20 +21,4 @@ public record TransactionResponse(
         String statusLabel,
         Instant transactionTimestamp
 ) {
-    public static TransactionResponse from(TransactionEntity entity) {
-        return new TransactionResponse(
-                entity.getId(),
-                entity.getAccountId(),
-                entity.getCustomerId(),
-                entity.getReferenceNumber(),
-                entity.getMerchantName(),
-                entity.getMerchantCategory(),
-                entity.getMerchantCategory().getLabel(),
-                entity.getAmount(),
-                entity.getCurrency(),
-                entity.getStatus(),
-                entity.getStatus().getLabel(),
-                entity.getTransactionTimestamp()
-        );
-    }
 }

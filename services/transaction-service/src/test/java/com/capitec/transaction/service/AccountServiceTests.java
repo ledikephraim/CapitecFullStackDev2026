@@ -3,6 +3,7 @@ package com.capitec.transaction.service;
 import com.capitec.transaction.dto.AccountResponse;
 import com.capitec.transaction.dto.CreateAccountRequest;
 import com.capitec.transaction.exception.ResourceNotFoundException;
+import com.capitec.transaction.mapper.AccountMapper;
 import com.capitec.transaction.model.AccountEntity;
 import com.capitec.transaction.model.AccountType;
 import com.capitec.transaction.repo.AccountRepository;
@@ -36,7 +37,7 @@ class AccountServiceTests {
 
     @BeforeEach
     void setUp() {
-        accountService = new AccountService(accountRepository, transactionSeeder);
+        accountService = new AccountService(accountRepository, transactionSeeder, new AccountMapper());
         when(accountRepository.save(any(AccountEntity.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
     }

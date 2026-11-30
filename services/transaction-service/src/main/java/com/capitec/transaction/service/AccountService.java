@@ -3,6 +3,7 @@ package com.capitec.transaction.service;
 import com.capitec.transaction.dto.AccountResponse;
 import com.capitec.transaction.dto.CreateAccountRequest;
 import com.capitec.transaction.exception.ResourceNotFoundException;
+import com.capitec.transaction.mapper.AccountMapper;
 import com.capitec.transaction.model.AccountEntity;
 import com.capitec.transaction.repo.AccountRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class AccountService {
 
     private final AccountRepository accountRepository;
     private final TransactionSeeder transactionSeeder;
+    private final AccountMapper accountMapper;
 
     @Transactional
     public AccountResponse createAccount(UUID customerId, CreateAccountRequest request) {
@@ -42,13 +44,13 @@ public class AccountService {
         log.info("Created {} account {} with seeded transactions",
                 saved.getAccountType(), saved.getAccountNumber());
 
-        return AccountResponse.from(saved);
+        return accountMapper.toResponse(saved);
     }
 
     @Transactional(readOnly = true)
     public List<AccountResponse> getCustomerAccounts(UUID customerId) {
         return accountRepository.findAllByCustomerIdOrderByCreatedAtAsc(customerId).stream()
-                .map(AccountResponse::from)
+                .map(accountMapper::toResponse)
                 .toList();
     }
 
@@ -56,7 +58,7 @@ public class AccountService {
     public AccountResponse getCustomerAccount(UUID customerId, UUID accountId) {
         AccountEntity account = accountRepository.findByIdAndCustomerId(accountId, customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Account not found: " + accountId));
-        return AccountResponse.from(account);
+        return accountMapper.toResponse(account);
     }
 
     private String generateUniqueAccountNumber() {

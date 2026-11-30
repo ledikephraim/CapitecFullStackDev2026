@@ -2,6 +2,7 @@ package com.capitec.transaction.service;
 
 import com.capitec.transaction.dto.*;
 import com.capitec.transaction.exception.ResourceNotFoundException;
+import com.capitec.transaction.mapper.TransactionMapper;
 import com.capitec.transaction.model.AccountType;
 import com.capitec.transaction.model.MerchantCategory;
 import com.capitec.transaction.model.TransactionEntity;
@@ -28,6 +29,7 @@ public class TransactionService {
 
     private final TransactionRepository transactionRepository;
     private final AccountRepository accountRepository;
+    private final TransactionMapper transactionMapper;
 
     @Transactional(readOnly = true)
     public PagedResponse<TransactionResponse> getCustomerTransactions(
@@ -38,7 +40,7 @@ public class TransactionService {
         Pageable pageable = buildPageable(page, size);
         Page<TransactionResponse> result = transactionRepository
                 .findAll(TransactionSpecifications.forCustomer(customerId, filter), pageable)
-                .map(TransactionResponse::from);
+                .map(transactionMapper::toResponse);
         return PagedResponse.from(result);
     }
 
@@ -73,7 +75,7 @@ public class TransactionService {
                 : transactionRepository.findByIdAndCustomerId(transactionId, callerId)
                         .orElseThrow(() -> new ResourceNotFoundException("Transaction not found: " + transactionId));
 
-        return TransactionResponse.from(transaction);
+        return transactionMapper.toResponse(transaction);
     }
 
     public TransactionMetadataResponse getMetadata() {
