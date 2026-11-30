@@ -1,0 +1,163 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f5f8fa;
+  color: #233746;
+}
+
+.disputes-page {
+  width: min(100% - 2rem, 1180px);
+  margin: 0 auto;
+  padding: 2rem 0 4rem;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.6rem;
+  color: #087f8c;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+}
+
+h1 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.7rem, 4vw, 2.45rem);
+  letter-spacing: -0.05em;
+}
+
+.page-heading p:not(.eyebrow) {
+  margin: 0;
+  color: #697984;
+  font-size: 0.88rem;
+}
+
+.total-count {
+  color: #71808a;
+  font-size: 0.78rem;
+}
+
+.status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.status-filters button {
+  min-height: 2.2rem;
+  padding: 0 0.8rem;
+  border: 1px solid #dfe6e9;
+  border-radius: 999px;
+  background: white;
+  color: #586874;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.status-filters button.active {
+  border-color: #087f8c;
+  background: #e8f6f7;
+  color: #006a77;
+  font-weight: 700;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e3e9ec;
+  border-radius: 0.75rem;
+  background: white;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid #edf0f2;
+  text-align: left;
+  font-size: 0.75rem;
+}
+
+th {
+  color: #75828a;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #087f8c;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page-state,
+.page-error {
+  padding: 1.5rem;
+  border: 1px solid #e3e9ec;
+  border-radius: 0.75rem;
+  background: white;
+  color: #697984;
+  font-size: 0.84rem;
+}
+
+.empty-state h2 {
+  margin: 0 0 0.4rem;
+  color: #263d4b;
+  font-size: 1rem;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.page-error {
+  color: #b42318;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.8rem;
+  color: #6f7d86;
+  font-size: 0.73rem;
+}
+
+.pagination div {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.pagination button {
+  min-height: 2.1rem;
+  padding: 0 0.7rem;
+  border: 1px solid #d5e0e4;
+  border-radius: 0.4rem;
+  background: white;
+  color: #435561;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

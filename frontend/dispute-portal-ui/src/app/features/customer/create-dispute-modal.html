@@ -1,0 +1,55 @@
+<div class="backdrop" role="presentation" (click)="closed.emit()">
+  <section class="dispute-modal" role="dialog" aria-modal="true" aria-labelledby="create-dispute-heading" (click)="$event.stopPropagation()">
+    <button class="close-button" type="button" aria-label="Close dialog" (click)="closed.emit()">×</button>
+    <p class="eyebrow">TRANSACTION DISPUTE</p>
+    <h2 id="create-dispute-heading">Tell us what happened</h2>
+    <div class="transaction-summary">
+      <span>{{ transaction().merchantName }} · {{ transaction().referenceNumber }}</span>
+      <strong>{{ transaction().amount | currency: transaction().currency : 'symbol-narrow' }}</strong>
+    </div>
+
+    <form (submit)="submit($event, reasonInput.value, descriptionInput.value, amountInput.value)">
+      <label for="reason">Reason for dispute</label>
+      <select #reasonInput id="reason" required>
+        <option value="" selected disabled>Select a reason</option>
+        @for (reason of reasonCodes(); track reason.value) {
+          <option [value]="reason.value">{{ reason.label }}</option>
+        }
+      </select>
+
+      <label for="description">Describe the issue</label>
+      <textarea
+        #descriptionInput
+        id="description"
+        name="description"
+        minlength="10"
+        maxlength="2000"
+        rows="4"
+        required
+        placeholder="Include any details that may help us review your dispute."
+      ></textarea>
+      <span class="field-hint">At least 10 characters</span>
+
+      <label for="amount">Amount to dispute (optional)</label>
+      <input
+        #amountInput
+        id="amount"
+        type="number"
+        min="0.01"
+        [max]="transaction().amount"
+        step="0.01"
+        placeholder="Full transaction amount"
+      />
+
+      @if (error()) {
+        <p class="form-error" role="alert">{{ error() }}</p>
+      }
+      <div class="actions">
+        <button class="secondary-button" type="button" (click)="closed.emit()">Cancel</button>
+        <button class="primary-button" type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Submitting…' : 'Submit dispute' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

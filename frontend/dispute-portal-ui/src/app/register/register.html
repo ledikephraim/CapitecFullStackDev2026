@@ -1,0 +1,51 @@
+<main class="register-page">
+  <section class="register-card" aria-labelledby="register-heading">
+    <a class="brand" routerLink="/login" aria-label="Back to sign in">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span class="brand-name">capitec</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="portal-name">Dispute Portal</span>
+    </a>
+
+    <p class="eyebrow">CUSTOMER ACCESS</p>
+    <h1 id="register-heading">Create your account</h1>
+    <p class="intro">Register to manage your disputes securely.</p>
+
+    <form (submit)="submit($event, fullNameInput.value, usernameInput.value, emailInput.value, passwordInput.value)">
+      <label for="full-name">Full name</label>
+      <input #fullNameInput id="full-name" name="fullName" autocomplete="name" required />
+
+      <label for="username">Username</label>
+      <input #usernameInput id="username" name="username" autocomplete="username" required />
+
+      <label for="email">Email address</label>
+      <input #emailInput id="email" name="email" type="email" autocomplete="email" required />
+
+      <label for="password">Password</label>
+      <input
+        #passwordInput
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+        required
+        [attr.aria-invalid]="passwordError() ? 'true' : null"
+        [attr.aria-describedby]="passwordError() ? 'password-error' : null"
+        (input)="onPasswordInput(passwordInput.value)"
+      />
+      @if (passwordError()) {
+        <p id="password-error" class="field-error" role="alert">{{ passwordError() }}</p>
+      }
+
+      <button type="submit" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Creating account…' : 'Create account' }}
+      </button>
+      @if (error()) {
+        <p class="form-error" role="alert">{{ error() }}</p>
+      }
+    </form>
+
+    <p class="sign-in-prompt">Already registered? <a routerLink="/login">Sign in</a></p>
+  </section>
+</main>

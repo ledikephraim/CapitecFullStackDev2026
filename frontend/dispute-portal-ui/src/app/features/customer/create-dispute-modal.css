@@ -1,0 +1,139 @@
+:host {
+  position: fixed;
+  z-index: 18;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(17 33 45 / 50%);
+}
+
+.dispute-modal {
+  position: relative;
+  width: min(100%, 35rem);
+  max-height: min(90vh, 52rem);
+  overflow: auto;
+  padding: clamp(1.35rem, 4vw, 2rem);
+  border-radius: 0.9rem;
+  background: white;
+  box-shadow: 0 24px 70px rgb(17 33 45 / 25%);
+}
+
+.close-button {
+  position: absolute;
+  top: 0.8rem;
+  right: 1rem;
+  border: 0;
+  background: transparent;
+  color: #64727c;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.eyebrow {
+  margin: 0 0 0.55rem;
+  color: #087f8c;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.transaction-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.2rem 0;
+  padding: 0.9rem;
+  border-radius: 0.5rem;
+  background: #f3f7f8;
+  color: #596873;
+  font-size: 0.78rem;
+}
+
+.transaction-summary strong {
+  color: #263746;
+  white-space: nowrap;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+label {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+select,
+input,
+textarea {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #d7e0e4;
+  border-radius: 0.42rem;
+  background: white;
+  color: #263746;
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.field-hint {
+  color: #77848c;
+  font-size: 0.7rem;
+}
+
+.form-error {
+  margin: 0.35rem 0;
+  color: #b42318;
+  font-size: 0.8rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 2.65rem;
+  padding: 0 0.9rem;
+  border-radius: 0.42rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button {
+  border: 0;
+  background: #087f8c;
+  color: white;
+}
+
+.secondary-button {
+  border: 1px solid #d5dde2;
+  background: white;
+  color: #465761;
+}

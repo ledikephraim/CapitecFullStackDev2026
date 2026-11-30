@@ -1,0 +1,61 @@
+<div class="backdrop" role="presentation" (click)="closed.emit(false)">
+  <section class="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-heading" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <div>
+        <p class="eyebrow">CASE REVIEW</p>
+        <h2 id="review-heading">{{ detail()?.dispute?.disputeReference ?? 'Dispute case' }}</h2>
+      </div>
+      <button type="button" class="close-button" aria-label="Close case review" (click)="closed.emit(false)">×</button>
+    </header>
+
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    } @else if (isLoading()) {
+      <p class="loading-state">Loading case details…</p>
+    } @else if (detail(); as data) {
+      <div class="modal-content">
+        <div class="case-summary">
+          <div class="summary-heading">
+            <div>
+              <span class="merchant">{{ data.dispute.merchantName }}</span>
+              <span class="reference">{{ data.dispute.transactionReference }}</span>
+            </div>
+            <app-status-badge [status]="data.dispute.status" [label]="data.dispute.statusLabel" />
+          </div>
+          <dl>
+            <dt>Customer</dt><dd>{{ data.dispute.customerId }}</dd>
+            <dt>Reason</dt><dd>{{ data.dispute.reasonCodeLabel }}</dd>
+            <dt>Disputed amount</dt>
+            <dd>{{ data.dispute.disputedAmount | currency: data.dispute.currency : 'symbol-narrow' }}</dd>
+            @if (transaction(); as tx) {
+              <dt>Transaction date</dt><dd>{{ tx.transactionTimestamp | date: 'medium' }}</dd>
+              <dt>Original amount</dt><dd>{{ tx.amount | currency: tx.currency : 'symbol-narrow' }}</dd>
+              <dt>Transaction status</dt><dd>{{ tx.statusLabel }}</dd>
+            }
+          </dl>
+          <p class="claim-description">{{ data.dispute.description }}</p>
+        </div>
+
+        <section class="timeline-section">
+          <h3>Case timeline</h3>
+          <app-dispute-timeline [history]="data.history" />
+        </section>
+
+        @if (data.dispute.status === 'UNDER_REVIEW') {
+          <section class="resolution-form" aria-label="Resolve dispute">
+            <label for="resolution-notes">Resolution notes <span>Required</span></label>
+            <textarea #notesInput id="resolution-notes" rows="3" maxlength="2000" required placeholder="Document your investigation and decision."></textarea>
+            @if (notesError()) {
+              <p class="field-error" role="alert">{{ notesError() }}</p>
+            }
+            <div class="resolution-actions">
+              <button type="button" class="secondary-button" [disabled]="isSubmitting()" (click)="release()">Release to queue</button>
+              <button type="button" class="approve-button" [disabled]="isSubmitting()" (click)="resolve('APPROVED', notesInput.value)">Approve &amp; refund</button>
+              <button type="button" class="reject-button" [disabled]="isSubmitting()" (click)="resolve('REJECTED', notesInput.value)">Reject dispute</button>
+            </div>
+          </section>
+        }
+      </div>
+    }
+  </section>
+</div>

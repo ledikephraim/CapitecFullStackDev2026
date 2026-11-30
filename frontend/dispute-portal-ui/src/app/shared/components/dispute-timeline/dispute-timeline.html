@@ -1,0 +1,24 @@
+<ol class="timeline">
+  @for (event of history(); track event.id) {
+    <li class="timeline-item">
+      <span class="timeline-marker" aria-hidden="true"></span>
+      <div class="timeline-content">
+        <p class="timeline-status">
+          @if (event.fromStatusLabel) {
+            <span>{{ event.fromStatusLabel }}</span>
+            <span aria-hidden="true">&rarr;</span>
+          }
+          <strong>{{ event.toStatusLabel }}</strong>
+        </p>
+        <p class="timeline-meta">
+          {{ event.changedAt | date: 'medium' }} · {{ event.changedBy }} ({{ event.changedByRole }})
+        </p>
+        @if (event.notes) {
+          <p class="timeline-notes">{{ event.notes }}</p>
+        }
+      </div>
+    </li>
+  } @empty {
+    <li class="timeline-empty">No status history is available.</li>
+  }
+</ol>
