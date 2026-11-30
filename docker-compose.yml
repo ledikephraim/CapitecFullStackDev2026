@@ -1,0 +1,185 @@
+services:
+  # ==========================================
+  # Infrastructure: PostgreSQL, Kafka, Grafana
+  # ==========================================
+  postgres:
+    image: postgres:17-alpine
+    container_name: capitec-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-capitec}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-capitec_secret}
+      POSTGRES_DB: postgres
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init/01-create-databases.sql:/docker-entrypoint-initdb.d/01-create-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-capitec} -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - capitec-net
+
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: capitec-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    networks:
+      - capitec-net
+
+  otel-lgtm:
+    image: grafana/otel-lgtm:latest
+    container_name: capitec-observability
+    ports:
+      - "3001:3000"   # Grafana UI (Traces, Metrics, Logs) -> http://localhost:3001
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+    networks:
+      - capitec-net
+
+  # ==========================================
+  # Microservices
+  # ==========================================
+  auth-service:
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile
+    container_name: capitec-auth-service
+    environment:
+      SERVER_PORT: 8084
+      APP_CORS_ALLOWED_ORIGINS: http://localhost:4280,http://127.0.0.1:4280,http://localhost:4200,http://127.0.0.1:4200
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-capitec}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-capitec_secret}
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-lgtm:4318/v1/traces
+      MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://otel-lgtm:4318/v1/metrics
+    ports:
+      - "8084:8084"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8084/actuator/health/readiness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - capitec-net
+
+  transaction-service:
+    build:
+      context: ./services/transaction-service
+      dockerfile: Dockerfile
+    container_name: capitec-transaction-service
+    environment:
+      SERVER_PORT: 8085
+      APP_CORS_ALLOWED_ORIGINS: http://localhost:4280,http://127.0.0.1:4280,http://localhost:4200,http://127.0.0.1:4200
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/transactions_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-capitec}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-capitec_secret}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://auth-service:8084/.well-known/jwks.json
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-lgtm:4318/v1/traces
+      MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://otel-lgtm:4318/v1/metrics
+    ports:
+      - "8085:8085"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8085/actuator/health/readiness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - capitec-net
+
+  dispute-service:
+    build:
+      context: ./services/dispute-service
+      dockerfile: Dockerfile
+    container_name: capitec-dispute-service
+    environment:
+      SERVER_PORT: 8086
+      APP_CORS_ALLOWED_ORIGINS: http://localhost:4280,http://127.0.0.1:4280,http://localhost:4200,http://127.0.0.1:4200
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/disputes_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-capitec}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-capitec_secret}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://auth-service:8084/.well-known/jwks.json
+      SERVICES_TRANSACTION_URL: http://transaction-service:8085
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-lgtm:4318/v1/traces
+      MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://otel-lgtm:4318/v1/metrics
+    ports:
+      - "8086:8086"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+      transaction-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8086/actuator/health/readiness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - capitec-net
+
+  # ==========================================
+  # Frontend SPA
+  # ==========================================
+  dispute-portal-ui:
+    build:
+      context: ./frontend/dispute-portal-ui
+      dockerfile: Dockerfile
+    container_name: capitec-dispute-ui
+    ports:
+      - "4280:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+      transaction-service:
+        condition: service_healthy
+      dispute-service:
+        condition: service_healthy
+    networks:
+      - capitec-net
+
+volumes:
+  postgres_data:
+
+networks:
+  capitec-net:
+    driver: bridge
