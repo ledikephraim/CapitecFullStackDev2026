@@ -10,7 +10,7 @@ Each microservice owns an isolated PostgreSQL database (`database-per-service` p
 
 | Service / Component | Container Name | Host Port | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Dispute Portal UI** | `capitec-dispute-ui` | `4280` | Angular SPA + Nginx reverse proxy for `/api/v1/*` and `/otlp/*` |
+| **Dispute Portal UI** | `capitec-dispute-ui` | `4280` | Angular SPA + Nginx reverse proxy for `/api/v1/*` |
 | **Auth Service** | `capitec-auth-service` | `8084` | User registration, login, RS256 JWT issuance, and `/.well-known/jwks.json` |
 | **Transaction Service** | `capitec-transaction-service` | `8085` | Customer ZAR accounts, ledger transactions, and idempotent Kafka refund consumer |
 | **Dispute Service** | `capitec-dispute-service` | `8086` | Dispute eligibility validation, state machine, audit log, and Kafka event producer |
@@ -50,10 +50,12 @@ The `auth-service` V2 Flyway migration seeds a bootstrap administrator in the de
 | `bootstrap.admin` | `AdminDemo01!` | `ADMIN` |
 
 > *Note: These are intentionally public POC credentials for local evaluation only.*
+>
+> In a fresh database, `bootstrap.admin` is the only pre-seeded `ADMIN` account. Use it to register the first `AGENT`; customers and agents cannot register agent accounts.
 
 ### Role Registration Rules (`POST /api/v1/auth/register`)
 - **`CUSTOMER`:** Self-service registration via the UI (**Register Now**) or `POST /api/v1/auth/register`.
-- **`AGENT` (Dispute Specialist):** Requires an `ADMIN` bearer token (`bootstrap.admin`) to register via `POST /api/v1/auth/register`.
+- **`AGENT` (Dispute Specialist):** Must be registered by an `ADMIN`. Sign in as `bootstrap.admin` and use **Admin Console → Register an agent**, or call `POST /api/v1/auth/register` with its `ADMIN` bearer token and `"role": "AGENT"`. Customer self-registration cannot create agent accounts. Authorization is role-based, so any additional account granted the `ADMIN` role can also register agents.
 - Registration returns the created user profile; call `POST /api/v1/auth/login` (or sign in via the UI) to obtain a JWT access token.
 
 ---
@@ -68,9 +70,9 @@ The `auth-service` V2 Flyway migration seeds a bootstrap administrator in the de
 5. Click the **"Disputed"** status pill or navigate to **My Disputes** to inspect the chronological audit history drawer.
 
 ### Step 2: Provision & Sign In as a Dispute Specialist (`AGENT`)
-1. Obtain an `ADMIN` token using `bootstrap.admin` / `AdminDemo01!` (`POST http://localhost:8084/api/v1/auth/login`).
-2. Register an `AGENT` user via `POST http://localhost:8084/api/v1/auth/register` with `Authorization: Bearer <admin-token>` and `"role": "AGENT"`.
-3. Sign out of the customer session in the UI and sign in with your new `AGENT` credentials.
+1. Sign in to the UI as the seeded `bootstrap.admin` / `AdminDemo01!` and open **Admin Console → Register an agent**. In a fresh database, this is the only pre-seeded account authorized to create the first agent.
+2. Alternatively, obtain an `ADMIN` token via `POST http://localhost:8084/api/v1/auth/login` and register an `AGENT` via `POST http://localhost:8084/api/v1/auth/register` with `Authorization: Bearer <admin-token>` and `"role": "AGENT"`.
+3. Sign out of the admin session in the UI and sign in with your new `AGENT` credentials.
 
 ### Step 3: Agent Workbench & Event-Driven Ledger Refund
 1. In the **Dispute Specialist Workbench**, open **Unassigned Queue** and click **"Claim Case"** (`SUBMITTED` → `UNDER_REVIEW`).
