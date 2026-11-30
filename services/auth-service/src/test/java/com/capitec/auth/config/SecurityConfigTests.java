@@ -13,11 +13,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockServletContext;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -25,8 +29,10 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup;
@@ -47,6 +53,9 @@ class SecurityConfigTests {
 	void setUp() {
 		context = new AnnotationConfigWebApplicationContext();
 		context.setServletContext(new MockServletContext());
+		context.getEnvironment().getPropertySources().addFirst(new MapPropertySource(
+				"test-properties",
+				Map.of("app.cors.allowed-origins", "http://localhost:4200,http://127.0.0.1:4200")));
 		context.register(TestWebConfiguration.class);
 		context.refresh();
 		authService = context.getBean(AuthService.class);
@@ -82,6 +91,19 @@ class SecurityConfigTests {
 								{"username":"alice","password":"password123"}
 								"""))
 				.andExpect(status().isOk());
+	}
+
+	@Test
+	void loginAllowsPreflightRequestsFromTheLocalFrontend() throws Exception {
+		mockMvc.perform(options("/api/v1/auth/login")
+						.header(HttpHeaders.ORIGIN, "http://localhost:4200")
+						.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+						.header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "content-type"))
+				.andExpect(status().isOk())
+				.andExpect(header().string(
+						HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN,
+						"http://localhost:4200"))
+				.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, "GET,POST,OPTIONS"));
 	}
 
 	@Test

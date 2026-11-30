@@ -63,7 +63,7 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
-/.angular/cache
+**/.angular/cache/
 .sass-cache/
 /connect.lock
 /coverage
@@ -75,3 +75,4 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+frontend/dispute-portal-ui/node_modules/

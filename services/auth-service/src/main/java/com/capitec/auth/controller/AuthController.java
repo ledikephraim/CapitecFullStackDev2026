@@ -43,6 +43,11 @@ public class AuthController {
 		return ResponseEntity.ok(authService.login(request));
 	}
 
+	@PostMapping("/logout")
+	public ResponseEntity<Void> logout() {
+		return ResponseEntity.noContent().build();
+	}
+
 	private boolean hasAdminRole() {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		return authentication != null
